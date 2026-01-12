@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+
+<title>Mobile Security Check – Prank Demo</title>
+
+<meta name="description" content="Harmless iOS-style security screen prank demo">
+<meta name="robots" content="noindex">
+
+<!--
+  Mobile Security Screen PRANK
+  For entertainment purposes only.
+  No system access, no locking, no data collection.
+-->
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #000;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif;
+    overflow: hidden;
+}
+
+.screen {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+}
+
+.time {
+    font-size: 72px;
+    font-weight: 300;
+    letter-spacing: -1px;
+}
+
+.date {
+    font-size: 20px;
+    opacity: 0.85;
+    margin-bottom: 40px;
+}
+
+.lock {
+    width: 36px;
+    height: 44px;
+    border: 2px solid #fff;
+    border-radius: 8px;
+    position: relative;
+    margin-bottom: 24px;
+}
+
+.lock::before {
+    content: "";
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 18px;
+    border: 2px solid #fff;
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+}
+
+.title {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.text {
+    font-size: 16px;
+    opacity: 0.8;
+    margin-bottom: 24px;
+}
+
+.progress {
+    width: 80%;
+    height: 6px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    width: 0%;
+    background: #fff;
+    transition: width .6s ease;
+}
+
+.note {
+    position: absolute;
+    bottom: 24px;
+    font-size: 13px;
+    opacity: 0.6;
+}
+
+/* Locked-touch illusion */
+body {
+    touch-action: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="screen" id="screen">
+    <div class="time" id="time">00:00</div>
+    <div class="date" id="date">—</div>
+
+    <div class="lock"></div>
+
+    <div class="title">Security Verification</div>
+    <div class="text">Verifying device integrity…</div>
+
+    <div class="progress">
+        <div class="bar" id="bar"></div>
+    </div>
+
+    <div class="note">Do not close this page.</div>
+</div>
+
+<script>
+/* Clock */
+function pad(n) { return n < 10 ? '0' + n : n; }
+
+function updateClock() {
+    const d = new Date();
+    document.getElementById("time").textContent =
+        pad(d.getHours()) + ":" + pad(d.getMinutes());
+
+    document.getElementById("date").textContent =
+        d.toLocaleDateString("en-US", {
+            weekday: "long",
+            month: "long",
+            day: "numeric"
+        });
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+/* Fake progress (delayed start for realism) */
+let progress = 0;
+const bar = document.getElementById("bar");
+
+setTimeout(() => {
+    const interval = setInterval(() => {
+        progress += Math.random() * 10;
+        if (progress >= 100) {
+            progress = 100;
+            clearInterval(interval);
+            document.body.innerHTML = `
+                <div style="
+                    height:100vh;
+                    background:#000;
+                    color:#fff;
+                    display:flex;
+                    flex-direction:column;
+                    justify-content:center;
+                    align-items:center;
+                    font-family:-apple-system,BlinkMacSystemFont,Arial;
+                    text-align:center;
+                    padding:24px;">
+                    <div style="font-size:48px;margin-bottom:12px;">😂</div>
+                    <h2>PRANK</h2>
+                    <p>This was just a harmless joke.</p>
+                </div>
+            `;
+        }
+        bar.style.width = progress + "%";
+    }, 900);
+}, 1000);
+
+/* Back / swipe illusion */
+history.pushState(null, null, location.href);
+window.onpopstate = () => history.pushState(null, null, location.href);
+</script>
+
+</body>
+</html>
